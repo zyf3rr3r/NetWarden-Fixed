@@ -16,6 +16,7 @@ public partial class MainView
 
         _mainController.ClientsChanged += OnCollectionChanged;
         _mainController.NetworkTypeChanged += OnNetworkTypeChanged;
+        _mainController.NuclearOptionChanged += OnNuclearOptionChanged;
 
         killBtn.Accept += OnKillBtn;
         unKillBtn.Accept += OnUnKillBtn;
@@ -30,6 +31,7 @@ public partial class MainView
         setNameBtn.Accept += OnSetNameBtn;
 
         updateInterfaceBtn.Accept += OnUpdateInterface;
+        nuclearOptionBtn.Accept += OnNuclearOptionBtn;
 
         refreshBtn.Visible = false;
 
@@ -40,6 +42,7 @@ public partial class MainView
 
         UpdateButtons();
         UpdateNetworkTypeIndicator();
+        UpdateNuclearOptionButton();
         Task.Run(async () =>
         {
             await Task.Delay(2000);
@@ -181,11 +184,48 @@ public partial class MainView
     {
         UpdateTable();
         UpdateNetworkTypeIndicator();
+        UpdateNuclearOptionButton();
     }
 
     private void OnNetworkTypeChanged(object? obj, EventArgs e)
     {
         UpdateNetworkTypeIndicator();
+        UpdateNuclearOptionButton();
+    }
+
+    private void OnNuclearOptionChanged(object? obj, EventArgs e)
+    {
+        UpdateNuclearOptionButton();
+        UpdateNetworkTypeIndicator();
+    }
+
+    private void OnNuclearOptionBtn(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        _mainController.ToggleNuclearOption();
+    }
+
+    /// <summary>
+    /// Shows/hides the Nuclear Option button and updates its label based on the
+    /// current link type and enabled state.
+    /// </summary>
+    public void UpdateNuclearOptionButton()
+    {
+        // Only show the button on WiFi networks.
+        bool isWifi = _mainController.CuttingEffectiveness < 100;
+        nuclearOptionBtn.Visible = isWifi;
+
+        if (!isWifi) return;
+
+        if (_mainController.IsNuclearOptionEnabled)
+        {
+            nuclearOptionBtn.Text = _mainController.IsMonitorModeSupported
+                ? "[NUKE] ON  \u2622"
+                : "[NUKE] N/A";
+        }
+        else
+        {
+            nuclearOptionBtn.Text = "[NUKE] OFF";
+        }
     }
 
     /// <summary>

@@ -13,6 +13,7 @@ public class MainController
     public Client[] Clients = [];
     public event EventHandler? ClientsChanged;
     public event EventHandler? NetworkTypeChanged;
+    public event EventHandler? NuclearOptionChanged;
 
     public bool IsDefending { get => _netWarden.GetIsDefending(); }
 
@@ -24,6 +25,12 @@ public class MainController
 
     /// <summary>Estimated cutting effectiveness (0-100) for the active link.</summary>
     public int CuttingEffectiveness { get => _netWarden.GetCuttingEffectiveness(); }
+
+    /// <summary>Whether the Nuclear Option (deauth attack) is currently enabled.</summary>
+    public bool IsNuclearOptionEnabled => _netWarden.IsNuclearOptionEnabled;
+
+    /// <summary>Whether the adapter supports monitor mode (needed for deauth).</summary>
+    public bool IsMonitorModeSupported => _netWarden.IsMonitorModeSupported;
 
     public MainController(Core.NetWarden netWarden)
     {
@@ -95,6 +102,21 @@ public class MainController
         var client = Clients[row];
         if (client is null) return;
         _netWarden.UpdateClientName(client, name);
+    }
+
+    /// <summary>
+    /// Toggles the Nuclear Option on or off and fires <see cref="NuclearOptionChanged"/>.
+    /// </summary>
+    public void ToggleNuclearOption()
+    {
+        if (_netWarden.IsNuclearOptionEnabled)
+            _netWarden.DisableNuclearOption();
+        else
+            _netWarden.EnableNuclearOption();
+
+        // Refresh status text and fire event so the GUI indicator updates.
+        NetworkTypeChanged?.Invoke(this, EventArgs.Empty);
+        NuclearOptionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void UpdateInterface()

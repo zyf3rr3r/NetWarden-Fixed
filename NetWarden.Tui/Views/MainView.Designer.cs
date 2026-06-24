@@ -38,8 +38,11 @@ public partial class MainView : Terminal.Gui.Window
 
     private Terminal.Gui.Button exitBtn;
 
+    private Terminal.Gui.Button nuclearOptionBtn;
+
     private void InitializeComponent()
     {
+        this.nuclearOptionBtn = new Terminal.Gui.Button();
         this.exitBtn = new Terminal.Gui.Button();
         this.unKillBtn = new Terminal.Gui.Button();
         this.killBtn = new Terminal.Gui.Button();
@@ -270,5 +273,19 @@ public partial class MainView : Terminal.Gui.Window
         this.defendMeBtn.IsDefault = false;
         this.defendMeBtn.NoDecorations = true;
         this.Add(this.defendMeBtn);
+        // Nuclear Option button — placed to the left of "Cut All"
+        // Visible only on WiFi; text toggles between "[NUKE] OFF" and "[NUKE] ON"
+        this.nuclearOptionBtn.AutoSize = false;
+        this.nuclearOptionBtn.Width = 15;
+        this.nuclearOptionBtn.Height = 1;
+        this.nuclearOptionBtn.X = Pos.Right(refreshBtn) + 1;
+        this.nuclearOptionBtn.Y = Pos.Bottom(lineView);
+        this.nuclearOptionBtn.Visible = false;
+        this.nuclearOptionBtn.Data = "nuclearOptionBtn";
+        this.nuclearOptionBtn.Text = "[NUKE] OFF";
+        this.nuclearOptionBtn.TextAlignment = Terminal.Gui.TextAlignment.Centered;
+        this.nuclearOptionBtn.IsDefault = false;
+        this.nuclearOptionBtn.NoDecorations = true;
+        this.Add(this.nuclearOptionBtn);
     }
 }
