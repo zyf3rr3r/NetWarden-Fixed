@@ -129,11 +129,42 @@ public class NetWarden : IDisposable
     }
 
     /// <summary>
-    /// Human-readable network-type status text for the GUI indicator.
+    /// Enables the Nuclear Option (deauthentication attack) for all currently
+    /// cut clients. Only effective on WiFi; requires monitor-mode adapter support.
+    /// </summary>
+    public void EnableNuclearOption()
+    {
+        _killer?.EnableNuclearOption();
+    }
+
+    /// <summary>
+    /// Disables the Nuclear Option. Deauth flooding stops immediately.
+    /// </summary>
+    public void DisableNuclearOption()
+    {
+        _killer?.DisableNuclearOption();
+    }
+
+    /// <summary>
+    /// Whether the Nuclear Option is currently enabled.
+    /// </summary>
+    public bool IsNuclearOptionEnabled => _killer?.NuclearOptionEnabled ?? false;
+
+    /// <summary>
+    /// Whether the active adapter supports monitor mode (required for deauth).
+    /// Populated after the first cut attempt on a WiFi link.
+    /// </summary>
+    public bool IsMonitorModeSupported => _killer?.IsMonitorModeSupported ?? true;
+
+    /// <summary>
+    /// Full human-readable status text for the GUI indicator, including
+    /// Nuclear Option state and monitor-mode support.
     /// </summary>
     public string GetNetworkStatusText()
     {
-        return NetworkTypeDetector.GetStatusText();
+        return NetworkTypeDetector.GetStatusText(
+            IsNuclearOptionEnabled,
+            IsMonitorModeSupported);
     }
 
     public void UpdateClientName(Client client, string name)

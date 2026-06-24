@@ -25,14 +25,23 @@ I have implemented several critical fixes to make the application stable and fun
 *   **ARP Defense:** Protect your own machine from ARP spoofing attacks.
 *   **Hybrid Cutting (ARP + DHCP Starvation):** Continuous ARP spoofing on wired links, with automatic DHCP-starvation fallback when a WiFi network is detected.
 *   **Network Type Indicator:** A live status line shows whether you are on WiFi or wired and the expected cutting effectiveness (e.g. *"This is a WiFi network. Cutting effectiveness is 70%."*).
+*   **Nuclear Option (Deauthentication Attack):** On WiFi networks a `[NUKE]` button appears in the TUI. When enabled, NetWarden sends spoofed IEEE 802.11 Deauthentication frames (AP→client and client→AP) to forcibly disconnect targets at the radio layer, raising cutting effectiveness to ~95%. Requires an adapter that supports monitor mode and raw frame injection. Gracefully degrades to ARP + DHCP starvation if monitor mode is unavailable.
 
 ## Hybrid Approach
 
-This edition adds a Hybrid Approach for the cutting feature. ARP spoofing keeps
-working on wired networks; on WiFi, where ARP spoofing is unreliable, the app
-automatically engages DHCP starvation while a device is cut, and a GUI indicator
-reports the detected network type and effectiveness. See
-[`docs/HYBRID_APPROACH.md`](docs/HYBRID_APPROACH.md) for details.
+This edition adds a three-strategy Hybrid Approach for the cutting feature:
+
+| Strategy | When active | Requires |
+| --- | --- | --- |
+| 1. ARP flooding | Always | - |
+| 2. DHCP starvation | WiFi only | - |
+| 3. Nuclear Option (Deauth) | WiFi + user-enabled | Monitor-mode adapter |
+
+ARP spoofing keeps working on wired networks. On WiFi, DHCP starvation is
+automatically engaged. The **Nuclear Option** (`[NUKE]` button in the TUI)
+adds 802.11 Deauthentication frame flooding for ~95% effectiveness. See
+[`docs/HYBRID_APPROACH.md`](docs/HYBRID_APPROACH.md) and
+[`docs/NUCLEAR_OPTION.md`](docs/NUCLEAR_OPTION.md) for details.
 
 > Use the cutting features only on networks you own or are explicitly authorized to test.
 

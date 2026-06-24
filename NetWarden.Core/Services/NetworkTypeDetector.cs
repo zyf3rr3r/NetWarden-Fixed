@@ -176,16 +176,22 @@ public static class NetworkTypeDetector
     /// <summary>
     /// Human readable label used by the GUI status indicator.
     /// </summary>
-    public static string GetStatusText()
+    public static string GetStatusText(
+        bool nuclearOptionEnabled = false,
+        bool monitorModeSupported = true)
     {
         return LinkType switch
         {
             NetworkLinkType.Wired =>
-                "Wired network. Cutting effectiveness is 100%.",
+                "Wired network — Cutting effectiveness: 100% (ARP flooding active).",
+            NetworkLinkType.WiFi when nuclearOptionEnabled && monitorModeSupported =>
+                "WiFi network — NUCLEAR OPTION ACTIVE (ARP + DHCP starvation + Deauth). Effectiveness: ~95%.",
+            NetworkLinkType.WiFi when nuclearOptionEnabled && !monitorModeSupported =>
+                "WiFi network — Nuclear Option requested but monitor mode NOT supported by adapter. Effectiveness: 70%.",
             NetworkLinkType.WiFi =>
-                "This is a WiFi network. Cutting effectiveness is 70%.",
+                "WiFi network — Cutting effectiveness: 70% (ARP + DHCP starvation). Enable Nuclear Option for ~95%.",
             _ =>
-                "Network type unknown. Cutting effectiveness may vary."
+                "Network type unknown — Cutting effectiveness may vary."
         };
     }
 }
