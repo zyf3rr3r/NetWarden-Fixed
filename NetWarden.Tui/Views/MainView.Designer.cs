@@ -6,6 +6,8 @@ public partial class MainView : Terminal.Gui.Window
 {
     private Terminal.Gui.TableView tableView;
 
+    private Terminal.Gui.Label networkTypeLabel;
+
     private Terminal.Gui.View updateNameView;
 
     private Terminal.Gui.Label newNameLabel;
@@ -54,6 +56,7 @@ public partial class MainView : Terminal.Gui.Window
         this.newNameLabel = new Terminal.Gui.Label();
         this.updateNameView = new Terminal.Gui.View();
         this.tableView = new Terminal.Gui.TableView();
+        this.networkTypeLabel = new Terminal.Gui.Label();
         this.AutoSize = false;
         this.Width = Dim.Fill(0);
         this.Height = Dim.Fill(0);
@@ -81,6 +84,18 @@ public partial class MainView : Terminal.Gui.Window
         this.tableView.Style.ShowVerticalCellLines = true;
         this.tableView.Style.ShowVerticalHeaderLines = true;
         this.Add(this.tableView);
+        // Network Type indicator: a persistent status line just above the
+        // bottom action bar showing WiFi/Wired and the cutting effectiveness.
+        this.networkTypeLabel.AutoSize = false;
+        this.networkTypeLabel.Width = Dim.Fill(0);
+        this.networkTypeLabel.Height = 1;
+        this.networkTypeLabel.X = 1;
+        this.networkTypeLabel.Y = Pos.Bottom(tableView);
+        this.networkTypeLabel.Visible = true;
+        this.networkTypeLabel.Data = "networkTypeLabel";
+        this.networkTypeLabel.Text = "Network type: detecting...";
+        this.networkTypeLabel.TextAlignment = Terminal.Gui.TextAlignment.Left;
+        this.Add(this.networkTypeLabel);
         this.updateNameView.AutoSize = false;
         this.updateNameView.Width = Dim.Fill(0);
         this.updateNameView.Height = Dim.Fill(0);

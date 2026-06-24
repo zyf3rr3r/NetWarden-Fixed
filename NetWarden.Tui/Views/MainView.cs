@@ -15,6 +15,7 @@ public partial class MainView
         _mainController = mainController;
 
         _mainController.ClientsChanged += OnCollectionChanged;
+        _mainController.NetworkTypeChanged += OnNetworkTypeChanged;
 
         killBtn.Accept += OnKillBtn;
         unKillBtn.Accept += OnUnKillBtn;
@@ -38,6 +39,7 @@ public partial class MainView
         };
 
         UpdateButtons();
+        UpdateNetworkTypeIndicator();
         Task.Run(async () =>
         {
             await Task.Delay(2000);
@@ -178,6 +180,21 @@ public partial class MainView
     private void OnCollectionChanged(object? obj, EventArgs e)
     {
         UpdateTable();
+        UpdateNetworkTypeIndicator();
+    }
+
+    private void OnNetworkTypeChanged(object? obj, EventArgs e)
+    {
+        UpdateNetworkTypeIndicator();
+    }
+
+    /// <summary>
+    /// Refreshes the persistent Network Type indicator (WiFi vs wired and the
+    /// associated cutting effectiveness) shown above the action bar.
+    /// </summary>
+    public void UpdateNetworkTypeIndicator()
+    {
+        networkTypeLabel.Text = "Network type: " + _mainController.NetworkStatusText;
     }
 }
 

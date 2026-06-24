@@ -23,6 +23,18 @@ I have implemented several critical fixes to make the application stable and fun
 *   **Background Scanning:** Ongoing monitoring for new devices.
 *   **Device Nicknames:** Add and persist custom names for your devices.
 *   **ARP Defense:** Protect your own machine from ARP spoofing attacks.
+*   **Hybrid Cutting (ARP + DHCP Starvation):** Continuous ARP spoofing on wired links, with automatic DHCP-starvation fallback when a WiFi network is detected.
+*   **Network Type Indicator:** A live status line shows whether you are on WiFi or wired and the expected cutting effectiveness (e.g. *"This is a WiFi network. Cutting effectiveness is 70%."*).
+
+## Hybrid Approach
+
+This edition adds a Hybrid Approach for the cutting feature. ARP spoofing keeps
+working on wired networks; on WiFi, where ARP spoofing is unreliable, the app
+automatically engages DHCP starvation while a device is cut, and a GUI indicator
+reports the detected network type and effectiveness. See
+[`docs/HYBRID_APPROACH.md`](docs/HYBRID_APPROACH.md) for details.
+
+> Use the cutting features only on networks you own or are explicitly authorized to test.
 
 ## Prerequisites
 
