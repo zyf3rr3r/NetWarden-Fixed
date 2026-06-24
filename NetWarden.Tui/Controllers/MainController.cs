@@ -12,8 +12,18 @@ public class MainController
 
     public Client[] Clients = [];
     public event EventHandler? ClientsChanged;
+    public event EventHandler? NetworkTypeChanged;
 
     public bool IsDefending { get => _netWarden.GetIsDefending(); }
+
+    /// <summary>
+    /// Network-type status text shown in the GUI indicator, e.g.
+    /// "This is a WiFi network. Cutting effectiveness is 70%."
+    /// </summary>
+    public string NetworkStatusText { get => _netWarden.GetNetworkStatusText(); }
+
+    /// <summary>Estimated cutting effectiveness (0-100) for the active link.</summary>
+    public int CuttingEffectiveness { get => _netWarden.GetCuttingEffectiveness(); }
 
     public MainController(Core.NetWarden netWarden)
     {
@@ -98,6 +108,9 @@ public class MainController
         _netWarden.ClientsChanged -= OnClientsChanged;
         _netWarden.Restart();
         _netWarden.ClientsChanged += OnClientsChanged;
+        // Restart() rebuilds the Killer, which re-detects the link type, so the
+        // GUI indicator will reflect the newly selected adapter.
+        NetworkTypeChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public DataTable GetBaseTableData()

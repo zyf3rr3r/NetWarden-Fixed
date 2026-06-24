@@ -1,6 +1,7 @@
 ﻿using NetWarden.Core.Exceptions;
 using NetWarden.Core.Models;
 using NetWarden.Core.Services;
+// NetworkLinkType / NetworkTypeDetector live in NetWarden.Core.Services
 using SharpPcap;
 using SharpPcap.LibPcap;
 
@@ -109,6 +110,30 @@ public class NetWarden : IDisposable
     public bool GetIsDefending()
     {
         return _defender!.IsDefending;
+    }
+
+    /// <summary>
+    /// The detected link type (WiFi / Wired / Unknown) for the active adapter.
+    /// </summary>
+    public NetworkLinkType GetNetworkLinkType()
+    {
+        return NetworkTypeDetector.LinkType;
+    }
+
+    /// <summary>
+    /// Estimated cutting effectiveness (0-100) for the active link type.
+    /// </summary>
+    public int GetCuttingEffectiveness()
+    {
+        return NetworkTypeDetector.CuttingEffectiveness;
+    }
+
+    /// <summary>
+    /// Human-readable network-type status text for the GUI indicator.
+    /// </summary>
+    public string GetNetworkStatusText()
+    {
+        return NetworkTypeDetector.GetStatusText();
     }
 
     public void UpdateClientName(Client client, string name)

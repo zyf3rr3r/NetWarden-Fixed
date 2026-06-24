@@ -4,19 +4,38 @@ using SharpPcap.LibPcap;
 
 namespace NetWarden.Core.Services;
 
+/// <summary>
+/// Performs the "cutting" of devices. Implements the Hybrid Approach:
+///
+///   * Strategy 1 (always on): continuous ARP flooding/spoofing of each
+///     targeted client, which is effective on wired/Ethernet links.
+///   * Strategy 2 (WiFi only): when the active link is detected as WiFi, a
+///     <see cref="DhcpStarver"/> is engaged in parallel because ARP spoofing
+///     alone is unreliable over 802.11.
+///
+/// The DHCP starvation runs while at least one client is cut and the link is
+/// WiFi; it is stopped automatically once all clients are restored.
+/// </summary>
 internal class Killer : IDisposable
 {
     private Scanner _scanner;
     private DeviceManager _deviceManager;
     private LibPcapLiveDevice _device;
     private CancellationTokenSource _cancellationTokenSource;
+    private DhcpStarver _dhcpStarver;
 
     public Killer(Scanner scanner, DeviceManager deviceManager)
     {
         _scanner = scanner;
         _deviceManager = deviceManager;
         _device = _deviceManager.CreateDevice();
+        _dhcpStarver = new DhcpStarver(deviceManager);
         _cancellationTokenSource = new CancellationTokenSource();
+
+        // Classify the active adapter once at startup so the hybrid logic and
+        // the GUI indicator have a value to work with.
+        NetworkTypeDetector.Detect(_deviceManager.GetDevice());
+
         StartKillerJob();
     }
 
@@ -26,6 +45,8 @@ internal class Killer : IDisposable
         if (!hasClient) return;
         if (client!.IsLocalDevice() || client.IsGateway() || client.IsKilled) return;
         client!.IsKilled = true;
+
+        UpdateHybridMode();
     }
 
     public void UnKill(Client victim)
@@ -33,6 +54,8 @@ internal class Killer : IDisposable
         var hasClient = _scanner.GetClients().TryGetValue(victim.Mac.ToString(), out Client? client);
         if (!hasClient) return;
         client!.IsKilled = false;
+
+        UpdateHybridMode();
     }
 
     public void UnKillAll()
@@ -44,6 +67,30 @@ internal class Killer : IDisposable
                 client.Value.IsKilled = false;
             }
         }
+
+        UpdateHybridMode();
+    }
+
+    /// <summary>
+    /// Enables or disables the DHCP-starvation fallback based on the current
+    /// link type and whether any clients are presently cut.
+    /// </summary>
+    private void UpdateHybridMode()
+    {
+        try
+        {
+            bool anyKilled = _scanner.GetClients().Values.Any(c => c.IsKilled);
+
+            if (NetworkTypeDetector.ShouldUseDhcpStarvation && anyKilled)
+            {
+                _dhcpStarver.Start();
+            }
+            else
+            {
+                _dhcpStarver.Stop();
+            }
+        }
+        catch { }
     }
 
     private void SpoofTarget(Client client)
@@ -91,6 +138,7 @@ internal class Killer : IDisposable
         GC.SuppressFinalize(this);
 
         UnKillAll();
+        _dhcpStarver.Dispose();
         _cancellationTokenSource.Cancel();
         _device.Dispose();
     }
